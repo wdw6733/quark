@@ -1,0 +1,8 @@
+<resources>
+    <color name="brand">#A99EFF</color>
+    <color name="surface">#111318</color>
+    <color name="card">#1B1E25</color>
+    <color name="text_main">#E6E8EE</color>
+    <color name="text_sub">#9AA3B2</color>
+    <color name="divider">#262A33</color>
+</resources>

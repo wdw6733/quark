@@ -1,0 +1,19 @@
+<resources>
+    <color name="brand">#5A4BFF</color>
+    <color name="brand_dark">#3D2FE0</color>
+    <color name="brand_light">#8C7DFF</color>
+    <color name="surface">#F6F8FC</color>
+    <color name="card">#FFFFFF</color>
+    <color name="text_main">#1A1C22</color>
+    <color name="text_sub">#6B7280</color>
+    <color name="divider">#ECEFF4</color>
+
+    <color name="t_folder">#F5A524</color>
+    <color name="t_image">#22C55E</color>
+    <color name="t_video">#EF4444</color>
+    <color name="t_audio">#A855F7</color>
+    <color name="t_doc">#3B82F6</color>
+    <color name="t_archive">#F97316</color>
+    <color name="t_apk">#14B8A6</color>
+    <color name="t_other">#94A3B8</color>
+</resources>
