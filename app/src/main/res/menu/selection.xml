@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/sel_all" android:icon="@drawable/ic_select_all" android:title="全选" app:iconTint="@color/text_main" app:showAsAction="always" />
+    <item android:id="@+id/sel_download" android:icon="@drawable/ic_download" android:title="下载" app:iconTint="@color/text_main" app:showAsAction="always" />
+    <item android:id="@+id/sel_move" android:icon="@drawable/ic_move" android:title="移动" app:iconTint="@color/text_main" app:showAsAction="always" />
+    <item android:id="@+id/sel_share" android:icon="@drawable/ic_share" android:title="分享" app:iconTint="@color/text_main" app:showAsAction="ifRoom" />
+    <item android:id="@+id/sel_delete" android:icon="@drawable/ic_delete" android:title="删除" app:iconTint="@color/text_main" app:showAsAction="ifRoom" />
+</menu>

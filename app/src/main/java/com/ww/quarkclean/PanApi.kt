@@ -30,6 +30,10 @@ data class PanFile(
 
 class PanException(msg: String) : Exception(msg)
 
+data class ShareResult(val link: String, val pwd: String?)
+
+data class Capacity(val used: Long, val total: Long)
+
 /** 直连夸克网盘网页版接口（drive-pc.quark.cn），带本地 Cookie。 */
 class PanApi(private val store: SecureStore) {
 
@@ -135,8 +139,6 @@ class PanApi(private val store: SecureStore) {
         parseList(j.optJSONObject("data")?.optJSONArray("list"))
     }
 
-    data class Capacity(val used: Long, val total: Long)
-
     suspend fun capacity(): Capacity? = withContext(Dispatchers.IO) {
         try {
             val d = get("/member", mapOf("fetch_subscribe" to "false", "_ch" to "home", "fetch_identity" to "false")).optJSONObject("data")
@@ -161,6 +163,46 @@ class PanApi(private val store: SecureStore) {
         Unit
     }
 
+    suspend fun move(files: List<PanFile>, toFid: String) = withContext(Dispatchers.IO) {
+        val j = post("/file/move", JSONObject().put("action_type", 1).put("to_pdir_fid", toFid)
+            .put("filelist", JSONArray(files.map { it.id })).put("exclude_fids", JSONArray()))
+        j.optJSONObject("data")?.optString("task_id")?.takeIf { it.isNotEmpty() }?.let { waitTask(it) }
+        Unit
+    }
+
+    // ---------- 转存分享 ----------
+    /** 把分享链接里的全部内容存到 toFid，返回转存的条目数 */
+    suspend fun saveShare(link: String, passcode: String?, toFid: String): Int = withContext(Dispatchers.IO) {
+        val pwdId = Brand.SHARE_RE.find(link)?.groupValues?.get(1) ?: throw PanException("不是夸克分享链接")
+        val tk = post("/share/sharepage/token", JSONObject().put("pwd_id", pwdId).put("passcode", passcode ?: ""))
+            .optJSONObject("data")?.optString("stoken")?.takeIf { it.isNotEmpty() }
+            ?: throw PanException("提取码不对或分享已失效")
+        val fids = mutableListOf<String>(); val tokens = mutableListOf<String>()
+        var page = 1
+        while (page <= 20) {
+            val j = get("/share/sharepage/detail", mapOf(
+                "pwd_id" to pwdId, "stoken" to tk, "pdir_fid" to "0", "force" to "0",
+                "_page" to page.toString(), "_size" to "100", "_fetch_banner" to "0",
+                "_fetch_share" to "0", "_fetch_total" to "1", "_sort" to "file_type:asc,updated_at:desc",
+            ))
+            val a = j.optJSONObject("data")?.optJSONArray("list") ?: JSONArray()
+            for (i in 0 until a.length()) {
+                val o = a.getJSONObject(i)
+                fids += o.optString("fid"); tokens += o.optString("share_fid_token")
+            }
+            val total = j.optJSONObject("metadata")?.optInt("_total", 0) ?: 0
+            if (a.length() == 0 || fids.size >= total) break
+            page++
+        }
+        if (fids.isEmpty()) throw PanException("分享里没有文件")
+        val r = post("/share/sharepage/save", JSONObject()
+            .put("fid_list", JSONArray(fids)).put("fid_token_list", JSONArray(tokens))
+            .put("to_pdir_fid", toFid).put("pwd_id", pwdId).put("stoken", tk)
+            .put("pdir_fid", "0").put("scene", "link"))
+        r.optJSONObject("data")?.optString("task_id")?.takeIf { it.isNotEmpty() }?.let { waitTask(it) }
+        fids.size
+    }
+
     private suspend fun waitTask(taskId: String): JSONObject {
         var i = 0
         var wait = 400L
@@ -174,8 +216,7 @@ class PanApi(private val store: SecureStore) {
     }
 
     // ---------- 分享 ----------
-    data class ShareResult(val link: String, val pwd: String?)
-
+    
     /** days: 0 永久 / 1 / 7 / 30 */
     suspend fun share(files: List<PanFile>, days: Int, pwd: String?): ShareResult = withContext(Dispatchers.IO) {
         val expired = when (days) { 1 -> 2; 7 -> 3; 30 -> 4; else -> 1 }
@@ -194,6 +235,8 @@ class PanApi(private val store: SecureStore) {
     }
 
     // ---------- 下载 ----------
+    fun downloadHeaders() = mapOf("Cookie" to (store.cookie ?: ""), "Referer" to "https://pan.quark.cn/", "User-Agent" to DOWNLOAD_UA)
+
     suspend fun dlink(file: PanFile): String = withContext(Dispatchers.IO) {
         val a = post("/file/download", JSONObject().put("fids", JSONArray(listOf(file.id)))).optJSONArray("data")
         a?.optJSONObject(0)?.optString("download_url")?.takeIf { it.isNotEmpty() }

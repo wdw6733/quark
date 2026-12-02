@@ -6,15 +6,36 @@
         android:icon="@drawable/ic_search"
         android:title="搜索"
         app:actionViewClass="androidx.appcompat.widget.SearchView"
+        app:iconTint="@color/text_main"
         app:showAsAction="always|collapseActionView" />
+    <item
+        android:id="@+id/action_save_share"
+        android:icon="@drawable/ic_link"
+        android:title="转存分享链接"
+        app:iconTint="@color/text_main"
+        app:showAsAction="ifRoom" />
     <item
         android:id="@+id/action_mkdir"
         android:icon="@drawable/ic_new_folder"
         android:title="新建文件夹"
-        app:showAsAction="ifRoom" />
+        app:iconTint="@color/text_main"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_sort"
+        android:icon="@drawable/ic_sort"
+        android:title="排序方式"
+        app:iconTint="@color/text_main"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_select"
+        android:icon="@drawable/ic_select_all"
+        android:title="多选"
+        app:iconTint="@color/text_main"
+        app:showAsAction="never" />
     <item
         android:id="@+id/action_logout"
         android:icon="@drawable/ic_logout"
         android:title="退出登录"
+        app:iconTint="@color/text_main"
         app:showAsAction="never" />
 </menu>

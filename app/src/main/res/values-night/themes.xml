@@ -1,15 +1,16 @@
 <resources>
     <style name="Theme.QuarkClean" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/brand</item>
-        <item name="colorOnPrimary">#0B1A44</item>
-        <item name="colorPrimaryContainer">#24345F</item>
-        <item name="colorOnPrimaryContainer">#DCE6FF</item>
-        <item name="colorSecondaryContainer">#24345F</item>
-        <item name="colorOnSecondaryContainer">#DCE6FF</item>
+        <item name="colorOnPrimary">#160F4D</item>
+        <item name="colorPrimaryContainer">#2E2766</item>
+        <item name="colorOnPrimaryContainer">#E7E3FF</item>
+        <item name="colorSecondaryContainer">#2E2766</item>
+        <item name="colorOnSecondaryContainer">#E7E3FF</item>
         <item name="android:colorBackground">@color/surface</item>
         <item name="colorSurface">@color/surface</item>
         <item name="android:statusBarColor">@color/surface</item>
         <item name="android:navigationBarColor">@color/surface</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="windowActionModeOverlay">true</item>
     </style>
 </resources>
